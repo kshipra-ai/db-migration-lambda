@@ -29,11 +29,22 @@ function parseMigrationFile(filename) {
   };
 }
 
+// The DB password is read from SSM (/kshipra/<env>/db/password) when DB_PASSWORD is not set,
+// so it does not have to sit in the Lambda's settings.
+async function loadDbPassword() {
+  if (dbConfig.password) return;
+  const { SSMClient, GetParameterCommand } = require('@aws-sdk/client-ssm');
+  const name = `/kshipra/${process.env.ENVIRONMENT}/db/password`;
+  const out = await new SSMClient({}).send(new GetParameterCommand({ Name: name, WithDecryption: true }));
+  if (!out.Parameter || !out.Parameter.Value) throw new Error(`SSM parameter ${name} is empty`);
+  dbConfig.password = out.Parameter.Value;
+}
+
 exports.handler = async (event) => {
   console.log('Starting DB migration for', process.env.ENVIRONMENT);
   console.log('Database:', process.env.DB_HOST + '/' + process.env.DB_NAME);
   console.log('DB User:', process.env.DB_USER);
-  console.log('Password length:', process.env.DB_PASSWORD?.length);
+  await loadDbPassword();
   
   // If event contains 'queryOnly', just return current state
   if (event && event.queryOnly) {
