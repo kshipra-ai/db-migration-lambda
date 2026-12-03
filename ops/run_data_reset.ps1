@@ -14,7 +14,7 @@
 #
 # REQUIREMENTS:
 #   - AWS CLI configured with a profile that can invoke lambdaFn-db-migration-prod
-#   - Default profile is "kshipra-dev" (same as the rest of the repo)
+#   - Default profile is "kshipra-prod" (the prod login; the dev login is refused on prod)
 # =============================================================================
 
 [CmdletBinding()]
@@ -23,7 +23,7 @@ param(
   [switch] $Force,
   [string] $SqlFile      = "$PSScriptRoot\pre_launch_data_reset.sql",
   [string] $FunctionName = "lambdaFn-db-migration-prod",
-  [string] $AwsProfile   = "kshipra-dev",
+  [string] $AwsProfile   = "kshipra-prod",
   [string] $Region       = "ca-central-1"
 )
 

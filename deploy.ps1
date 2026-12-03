@@ -8,9 +8,10 @@ if (-not (Test-Path "db-migration-lambda.zip")) {
     exit 1
 }
 
-$env:AWS_PROFILE = "kshipra-dev"
 # Map environment names to match Terraform naming (production -> prod)
 $envSuffix = if ($Environment -eq "production") { "prod" } else { $Environment }
+# Each environment has its own AWS login: the dev login is refused on prod resources
+$env:AWS_PROFILE = if ($envSuffix -eq "prod") { "kshipra-prod" } else { "kshipra-dev" }
 $lambdaName = "lambdaFn-db-migration-$envSuffix"
 
 Write-Host "Checking if lambda exists..."
@@ -32,4 +33,4 @@ if ($exists) {
 }
 
 Write-Host ""
-Write-Host "To invoke: aws lambda invoke --function-name $lambdaName output.json --profile kshipra-dev" -ForegroundColor Cyan
+Write-Host "To invoke: aws lambda invoke --function-name $lambdaName output.json --profile $($env:AWS_PROFILE)" -ForegroundColor Cyan
